@@ -1,16 +1,22 @@
-=== Auto Limit Posts Reloaded ===
-Contributors: TheFreeWindows
-Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=8LEU4AZ8DWET2
-Tags: read more,limit posts,auto excerpts,auto limiting posts,post preview,limit,more,preview
-Requires at least: 4.0
-Tested up to: 5.7
+=== Auto Limit Posts Reloaded Safe ===
 
-Limit automatically your posts in Archive / Home sections (without NoFollow tag), even style your references with CSS.
+Contributors: noricksaeki
+Tags: excerpt, read more, auto excerpts, classic editor, archive
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 8.0
+Stable tag: 2.5.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Security-maintained fork of Auto Limit Posts Reloaded for modern WordPress and PHP versions.
 
 
 == Description ==
 
-[Auto Limit Posts](https://www.thefreewindows.com/16305/download-auto-limit-posts-free-wordpress-plugin-create-automatic-excerpts/) is an absolutely free and very convenient plugin that lets you automatically cut down your posts (create excerpts) in Index / Home, Categories, Archive, and Search sections, without you having to provide a "more" tag each time you compose a post.
+Auto Limit Posts Reloaded Safe is a maintained and security-improved fork of the original Auto Limit Posts Reloaded plugin.
+
+This fork improves compatibility with modern WordPress and PHP versions while preserving the original classic functionality.
 
 The plugin allows you to format your references to the full text of your post. You can decide the specific reference text ("Read More," "Read Full Text," etc), use CSS directions from inside the admin section of your blog and / or in your main style sheet, in order to decorate or not this reference with a border, particular colors or letter spacing, etc. 
 
@@ -20,7 +26,7 @@ Auto Limit Posts will **not** include the *rel=nofollow* tag in reference links 
 
 Auto Limit Posts cuts a post after an exact number of letters, or at the end of a word that is close to that number of letters, or at the end of the first paragraph. 
 
-HTML tags you may have in your post (image tags, link tags, etc) can be stripped automatically to prevent the braking of your page. Shortcodes too can be automatically removed. A sharing option is also available.
+HTML tags you may have in your post (image tags, link tags, etc) can be stripped automatically to prevent breaking your page. Shortcodes too can be automatically removed. A sharing option is also available.
 
 You can see live how the plugin works (in this case the "limit by word" option is used) at the web site of [Live Desktop Gadgets](https://windowslivegadgets.com/gallery/) where Auto Limit Posts is used to feature excerpts leading to screenshots and downloads in the full text of each post.
 
@@ -29,12 +35,29 @@ You can see live how the plugin works (in this case the "limit by word" option i
 Enjoy!
 
 
+== Improvements in this fork ==
+
+* PHP 8.2+ compatibility
+* WordPress 6.7+ compatibility
+* Nonce verification
+* Sanitization and escaping improvements
+* XSS mitigation
+* target="_blank" security fixes
+* Duplicate ID fixes
+* PHP warning prevention
+* Improved compatibility with modern themes
+
+
 == Installation ==
 
 Follow the usual way of installing WordPress plugins: unzip the archive and upload its folder inside the plugins folder of your blog, then activate and configure it. Or just paste the words Auto Limit Posts Reloaded in the search box of the WordPress "Add New" plugin section.
 
-If you need help, [ask for help](https://www.thefreewindows.com/about/contact/)
+== Original Plugin ==
 
+Original plugin by TheFreeWindows:
+https://www.thefreewindows.com/
+
+This fork is independently maintained and is not affiliated with the original author.
 
 == Frequently Asked Questions ==
 
@@ -49,6 +72,16 @@ None yet. You are welcome to [ask a question](https://www.thefreewindows.com/abo
 
 
 == Changelog ==
+
+= 2.5.1 =
+
+* Security hardening
+* PHP 8.2+ compatibility improvements
+* WordPress 6.7 compatibility improvements
+* XSS mitigation
+* Nonce verification added
+* Escaping and sanitization improvements
+* PHP warning prevention
 
 = 2.5 =
 
