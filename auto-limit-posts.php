@@ -1,23 +1,46 @@
 <?php
-   /*
-Plugin Name: Auto Limit Posts Reloaded Safe
-Plugin URI: https://github.com/norick-mbox/auto-limit-posts-reloaded-safe
-Description: A maintained and security-improved fork of Auto Limit Posts Reloaded for modern WordPress and PHP versions.
-Version: 2.5.1
-Author: Norick Saeki
-Author URI: https://norick-mbox.com/
-License: GPLv2 or later
-Text Domain: auto-limit-posts-reloaded-safe
+    /*
+    Plugin Name: Auto Limit Posts Reloaded Safe
+    Plugin URI: https://github.com/norick-mbox/auto-limit-posts-reloaded-safe
+    Description: A maintained and security-improved fork of Auto Limit Posts Reloaded for modern WordPress and PHP versions.
+    Version: 2.5.1
+    Author: Norick Saeki
+    Author URI: https://norick-mbox.com/
+    License: GPLv2 or later
+    Text Domain: auto-limit-posts-reloaded-safe
 
-Original Plugin:
-Auto Limit Posts Reloaded
-by TheFreeWindows
-https://www.thefreewindows.com/
+    Original Plugin:
+    Auto Limit Posts Reloaded
+    by TheFreeWindows
+    https://www.thefreewindows.com/
  */
 
-    register_activation_hook(__FILE__, 'alpr_activate');
-    function alpr_activate()
+  
+
+function alprs_deactivate_original_plugin()
+{
+    include_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+    $original_plugin =
+        'auto-limit-posts-reloaded/auto-limit-posts.php';
+
+    if (is_plugin_active($original_plugin)) {
+
+        deactivate_plugins($original_plugin);
+    }
+}
+register_activation_hook(
+    __FILE__,
+    'alprs_activate'
+);
+
+
+
+
+    function alprs_activate()
     {
+			alprs_deactivate_original_plugin();
+
     add_option('alpr_post_wordcut', 'Wordcut');
     add_option('alpr_style', 'border: none; text-decoration: none; letter-spacing: 1px;');
     add_option('alpr_post_letters', '255');
@@ -32,8 +55,12 @@ https://www.thefreewindows.com/
     add_option('alpr_striptags', 'on');
     }
 
-    function alpr_replace_excerpt($content)
+    function alprs_replace_excerpt($content)
     {
+    // if (is_singular()) {
+    //     return $content;
+    // }
+
     // Get data from database
     $alpr_post_wordcut = get_option("alpr_post_wordcut");
 
@@ -79,13 +106,17 @@ https://www.thefreewindows.com/
                 return $content;
             }
 
-            $ismoretag = explode('<!--', $post->post_content);
-            $ismoretag2 = explode('-->', (isset($ismoretag[1]) ? $ismoretag[1] : null));
+            $has_more_tag = (
+                strpos($post->post_content, '<!--more') !== false
+                || strpos($post->post_content, '<!-- wp:more') !== false
+            );
 
-            if ($alpr_striptags === "on") {
-                $content2 = "<p>" . preg_replace("~(?:\[/?)[^/\]]+/?\]~s", '', wp_strip_all_tags(
-                    strip_shortcodes($content)
-                ));
+            if (!$has_more_tag) {
+                if ($alpr_striptags === "on") {
+                    $content2 = "<p>" . preg_replace("~(?:\[/?)[^/\]]+/?\]~s", '', wp_strip_all_tags(
+                        strip_shortcodes($content)
+                    ));
+                }
             }
 
             // Limit the post by wordwarp to check for more tag
@@ -109,9 +140,8 @@ https://www.thefreewindows.com/
                 $cuttext[0] = substr($cuttext[0], 0, (strlen($cuttext[0]) - 5));
             }
             // Check if more tag is used
-            if ($ismoretag2[0] !== "more") {
+            if (!$has_more_tag) {
                 $output = '';
-                $output .= '<p>';
 
                 if ($alpr_striptags === "on") {
                     $output .= $cuttext2[0];
@@ -130,11 +160,47 @@ https://www.thefreewindows.com/
                 if ($alpr_post_linktext !== "" && $alpr_share !== "on") {
                     $output .= " <a class='alpr-link' style='visibility:visible;" . esc_attr($alpr_style) . ";' href='" . esc_url(get_permalink()) . "'>" . esc_html($alpr_post_linktext) . "</a>";
                 }
-                $output .= "</p>";
-
-                return $output;
+                echo $output;
+                return '';
             } else {
-                return $content;
+                global $post;
+
+                $content = $post->post_content;
+
+                $content = get_extended($post->post_content);
+
+                $content = $content['main'];
+
+                $content = wpautop(
+                    do_shortcode($content)
+                );
+
+                $output = preg_replace(
+                    '/<\/p>\s*$/',
+                    esc_html($alpr_post_ending),
+                    $content
+                );
+
+                if ($alpr_post_linktext !== '') {
+
+                    $output .= " <a class='alpr-link' style='"
+                    . esc_attr($alpr_style)
+                    . ";' href='"
+                    . esc_url(get_permalink())
+                    . "'>"
+                    . esc_html($alpr_post_linktext)
+                        . "</a>";
+                }
+
+                $output = preg_replace(
+                    '/<a[^>]*class="more-link"[^>]*>.*?<\/a>/i',
+                    '',
+                    $output
+                );
+
+                echo $output;
+                return '';
+
             }
         } else {
             return $content;
@@ -154,14 +220,17 @@ https://www.thefreewindows.com/
                 return $content;
             }
 
-            $ismoretag = explode('<!--', $post->post_content);
-            $ismoretag2 = explode('-->', (isset($ismoretag[1]) ? $ismoretag[1] : null));
-            //            $ismoretag2 = explode('-->', $ismoretag[1]);
+            $has_more_tag = (
+                strpos($post->post_content, '<!--more') !== false
+                || strpos($post->post_content, '<!-- wp:more') !== false
+            );
 
-            if ($alpr_striptags === "on") {
-                $content2 = "<p>" . preg_replace("~(?:\[/?)[^/\]]+/?\]~s", '', wp_strip_all_tags(
-                    strip_shortcodes($content)
-                ));
+            if (!$has_more_tag) {
+                if ($alpr_striptags === "on") {
+                    $content2 = "<p>" . preg_replace("~(?:\[/?)[^/\]]+/?\]~s", '', wp_strip_all_tags(
+                        strip_shortcodes($content)
+                    ));
+                }
             }
 
             // Limit the post by letter to check for more tag
@@ -196,10 +265,9 @@ https://www.thefreewindows.com/
             }
 
             // Check if more tag is used
-            if ($ismoretag2[0] !== "more") {
+            if (!$has_more_tag) {
 
                 $output = '';
-                $output .= '<p>';
                 if ($alpr_striptags === "on") {
                     $output .= $new_string2;
                 } else {
@@ -217,11 +285,47 @@ https://www.thefreewindows.com/
                     $output .= " <a class='alpr-link' style='visibility:visible;" . esc_attr($alpr_style) . ";' href='" . esc_url(get_permalink()) . "'>" . esc_html($alpr_post_linktext) . "</a>";
                 }
 
-                $output .= "</p>";
-
-                return $output;
+                echo $output;
+                return '';
             } else {
-                return $content;
+                global $post;
+
+                $content = $post->post_content;
+
+                $content = get_extended($post->post_content);
+
+                $content = $content['main'];
+
+                $content = wpautop(
+                    do_shortcode($content)
+                );
+
+                $output = preg_replace(
+                    '/<\/p>\s*$/',
+                    esc_html($alpr_post_ending),
+                    $content
+                );
+
+                if ($alpr_post_linktext !== '') {
+
+                    $output .= " <a class='alpr-link' style='"
+                    . esc_attr($alpr_style)
+                    . ";' href='"
+                    . esc_url(get_permalink())
+                    . "'>"
+                    . esc_html($alpr_post_linktext)
+                        . "</a>";
+                }
+
+                $output = preg_replace(
+                    '/<a[^>]*class="more-link"[^>]*>.*?<\/a>/i',
+                    '',
+                    $output
+                );
+
+                echo $output;
+                return '';
+
             }
         } else {
             return $content;
@@ -237,11 +341,16 @@ https://www.thefreewindows.com/
                 return $content;
             }
 
-            $ismoretag = explode('<!--', $post->post_content);
-            //            $ismoretag2 = explode('-->', $ismoretag[1]);
-            $ismoretag2 = explode('-->', (isset($ismoretag[1]) ? $ismoretag[1] : null));
-            $output = '';
-            if ($ismoretag2[0] !== "more") {
+            $has_more_tag = (
+                strpos($post->post_content, '<!--more') !== false
+                || strpos($post->post_content, '<!-- wp:more') !== false
+            );
+
+            if (!$has_more_tag) {
+                $output = '';
+            }
+
+            if (!$has_more_tag) {
                 $output .= $paragraphcut[0];
                 $output .= esc_html($alpr_post_ending);
                 if ($alpr_post_linktext !== "" && $alpr_share === "on") {
@@ -254,9 +363,47 @@ https://www.thefreewindows.com/
                     $output .= " <a class='alpr-link' style='visibility:visible;" . esc_attr($alpr_style) . ";' href='" . esc_url(get_permalink()) . "'>" . esc_html($alpr_post_linktext) . "</a>";
                 }
                 $output .= "</p>";
-                return $output;
+                echo $output;
+                return '';
             } else {
-                return $content;
+                global $post;
+
+                $content = get_extended($post->post_content);
+
+                $content = $content['main'];
+
+                $content = wpautop(
+                    do_shortcode($content)
+                );
+
+                $output = preg_replace(
+                    '/<\/p>\s*$/',
+                    esc_html($alpr_post_ending),
+                    $content
+                );
+
+                if ($alpr_post_linktext !== '') {
+
+                    $output .= " <a class='alpr-link' style='"
+                    . esc_attr($alpr_style)
+                    . ";' href='"
+                    . esc_url(get_permalink())
+                    . "'>"
+                    . esc_html($alpr_post_linktext)
+                        . "</a>";
+                }
+
+                $output .= '</p>';
+
+                $output = preg_replace(
+                    '/<a[^>]*class="more-link"[^>]*>.*?<\/a>/i',
+                    '',
+                    $output
+                );
+
+                echo $output;
+                return '';
+
             }
         } else {
             return $content;
@@ -265,9 +412,10 @@ https://www.thefreewindows.com/
         return $content;
     }
     }
-    add_filter('get_the_excerpt', 'alpr_replace_excerpt');
+    add_filter('the_content', 'alprs_replace_excerpt');
+    // add_filter('get_the_excerpt', 'alprs_replace_excerpt');
 
-    function alpr_admin()
+    function alprs_admin()
     {
 
     if (
@@ -554,18 +702,24 @@ https://www.thefreewindows.com/
 
 <?php }
 
-    function autolimitposts_settings_link($links)
+    function alprs_settings_link($links)
     {
     $settings_link = '<a href="options-general.php?page=auto-limit-posts-reloaded-safe">Settings</a>';
     array_unshift($links, $settings_link);
     return $links;
     }
     $plugin = plugin_basename(__FILE__);
-    add_filter("plugin_action_links_$plugin", 'autolimitposts_settings_link');
+    add_filter(
+    "plugin_action_links_$plugin",
+    'alprs_settings_link'
+);
 
-    function alpr_addpage()
+
+    function alprs_addpage()
     {
-    add_submenu_page('options-general.php', 'Auto Limit Posts', 'Auto Limit Posts', 'manage_options', 'auto-limit-posts-reloaded-safe', 'alpr_admin');
+    add_submenu_page('options-general.php', 'Auto Limit Posts', 'Auto Limit Posts', 'manage_options', 'auto-limit-posts-reloaded-safe', 'alprs_admin');
     }
-add_action('admin_menu', 'alpr_addpage');
+    add_action('admin_menu', 'alprs_addpage');
+
+// add_filter('the_content_more_link', '__return_empty_string');
 ?>
